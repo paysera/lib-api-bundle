@@ -18,6 +18,9 @@
             <call method="setRestRequestAttributeOptionsBuilder">
                 <argument type="service" id="paysera_api.attributes.options_builder"/>
             </call>
+            <call method="setDocblockAnnotationGuard">
+                <argument type="service" id="paysera_api.docblock_annotation_guard"/>
+            </call>
         </service>
     </services>
 </container>

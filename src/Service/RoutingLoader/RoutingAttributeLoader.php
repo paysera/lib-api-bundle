@@ -6,6 +6,7 @@ namespace Paysera\Bundle\ApiBundle\Service\RoutingLoader;
 
 use Paysera\Bundle\ApiBundle\Annotation\RestAnnotationInterface;
 use Paysera\Bundle\ApiBundle\Attribute\RestAttributeInterface;
+use Paysera\Bundle\ApiBundle\Exception\ConfigurationException;
 use Paysera\Bundle\ApiBundle\Service\RestRequestHelper;
 use ReflectionClass;
 use ReflectionMethod;
@@ -32,6 +33,11 @@ class RoutingAttributeLoader extends AttributeRouteControllerLoader
      */
     private $attributeOptionsBuilder;
 
+    /**
+     * @var DocblockAnnotationGuard
+     */
+    private $docblockAnnotationGuard;
+
     public function setRequestHelper(RestRequestHelper $restRequestHelper)
     {
         $this->restRequestHelper = $restRequestHelper;
@@ -47,6 +53,14 @@ class RoutingAttributeLoader extends AttributeRouteControllerLoader
         $this->attributeOptionsBuilder = $attributeOptionsBuilder;
     }
 
+    public function setDocblockAnnotationGuard(DocblockAnnotationGuard $docblockAnnotationGuard)
+    {
+        $this->docblockAnnotationGuard = $docblockAnnotationGuard;
+    }
+
+    /**
+     * @throws ConfigurationException
+     */
     protected function configureRoute(
         Route $route,
         ReflectionClass $class,
@@ -55,14 +69,37 @@ class RoutingAttributeLoader extends AttributeRouteControllerLoader
     ): void {
         parent::configureRoute($route, $class, $method, $annot);
 
-        $this->loadAnnotations($route, $class, $method);
-        $this->loadAttributes($route, $class, $method);
+        $annotations = $this->getRestAnnotations($class, $method);
+        $attributes = $this->getRestAttributes($class, $method);
+
+        if ($annotations !== [] && $attributes !== []) {
+            throw $this->createMixedOptionsException($class, $method);
+        }
+
+        if ($annotations !== []) {
+            $this->restRequestHelper->setOptionsForRoute(
+                $route,
+                $this->annotationOptionsBuilder->buildOptions($annotations, $method)
+            );
+        }
+
+        if ($attributes !== []) {
+            $this->restRequestHelper->setOptionsForRoute(
+                $route,
+                $this->attributeOptionsBuilder->buildOptions($attributes, $method)
+            );
+        }
     }
 
-    private function loadAnnotations(Route $route, ReflectionClass $class, ReflectionMethod $method): void
+    /**
+     * @return RestAnnotationInterface[]
+     */
+    private function getRestAnnotations(ReflectionClass $class, ReflectionMethod $method): array
     {
         if (!isset($this->reader)) {
-            return;
+            $this->docblockAnnotationGuard->failOnDocblockAnnotations($class, $method);
+
+            return [];
         }
 
         $annotations = [];
@@ -78,17 +115,13 @@ class RoutingAttributeLoader extends AttributeRouteControllerLoader
             }
         }
 
-        if ($annotations === []) {
-            return;
-        }
-
-        $this->restRequestHelper->setOptionsForRoute(
-            $route,
-            $this->annotationOptionsBuilder->buildOptions($annotations, $method)
-        );
+        return $annotations;
     }
 
-    private function loadAttributes(Route $route, ReflectionClass $class, ReflectionMethod $method): void
+    /**
+     * @return RestAttributeInterface[]
+     */
+    private function getRestAttributes(ReflectionClass $class, ReflectionMethod $method): array
     {
         $attributes = array_merge($class->getAttributes(), $method->getAttributes());
 
@@ -101,13 +134,15 @@ class RoutingAttributeLoader extends AttributeRouteControllerLoader
             }
         }
 
-        if ($restAttributes === []) {
-            return;
-        }
+        return $restAttributes;
+    }
 
-        $this->restRequestHelper->setOptionsForRoute(
-            $route,
-            $this->attributeOptionsBuilder->buildOptions($restAttributes, $method)
-        );
+    private function createMixedOptionsException(ReflectionClass $class, ReflectionMethod $method): ConfigurationException
+    {
+        return new ConfigurationException(sprintf(
+            '%s::%s() is configured with both docblock annotations and attributes of the bundle, use one of them',
+            $class->getName(),
+            $method->getName()
+        ));
     }
 }

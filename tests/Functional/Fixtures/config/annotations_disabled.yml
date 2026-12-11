@@ -1,0 +1,10 @@
+framework:
+    annotations: false
+
+doctrine:
+    orm:
+        mappings:
+            PayseraFixtureTestBundle:
+                type: xml
+
+paysera_api: ~

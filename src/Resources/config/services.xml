@@ -23,6 +23,9 @@
             <argument type="service" id="paysera_api.rest_request_options_validator"/>
         </service>
 
+        <service id="paysera_api.docblock_annotation_guard"
+                 class="Paysera\Bundle\ApiBundle\Service\RoutingLoader\DocblockAnnotationGuard"/>
+
         <service id="paysera_api.attributes.options_builder"
                  class="Paysera\Bundle\ApiBundle\Service\RoutingLoader\RestRequestAttributeOptionsBuilder">
             <argument type="service" id="paysera_api.rest_request_options_validator"/>

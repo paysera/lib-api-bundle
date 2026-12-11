@@ -117,6 +117,10 @@ In this case you'd also need to implement normalizer for `Address` class.
 It's easiest to configure REST endpoints using annotations/attributes. This requires your routing to be provided in 
 controller annotations/attributes, too.
 
+Use one style per route: a route configured with both docblock annotations and attributes of the bundle, on the action
+or on its class, fails to load. Docblock annotations need an annotation reader: on Symfony 6.4 with
+`framework.annotations` disabled, a controller that uses them fails to load, so use attributes there.
+
 Controller example using annotations:
 ```php
 <?php
