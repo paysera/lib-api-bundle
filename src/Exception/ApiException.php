@@ -21,6 +21,11 @@ class ApiException extends Exception
     const NOT_ACCEPTABLE = 'not_acceptable';
     const OFFSET_TOO_LARGE = 'offset_too_large';
     const INVALID_CURSOR = 'invalid_cursor';
+    const CONFLICT = 'conflict';
+    const GONE = 'gone';
+    const PRECONDITION_FAILED = 'precondition_failed';
+    const UNSUPPORTED_MEDIA_TYPE = 'unsupported_media_type';
+    const UNPROCESSABLE_ENTITY = 'unprocessable_entity';
 
     /**
      * @var string

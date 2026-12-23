@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0]
+### Changed
+- An HTTP exception with a 4xx status code other than 400, 401, 403, 404 and 405 keeps its status code instead of
+  becoming `500 internal_server_error`. The error code is `not_acceptable` (406), `conflict` (409), `gone` (410),
+  `precondition_failed` (412), `unsupported_media_type` (415), `unprocessable_entity` (422) or `rate_limit_exceeded`
+  (429), and `invalid_request` for any other such status code. The message of the exception is not shown
+- Such an exception is logged at the `warning` level, not `error`, as its response is no longer a 500
+
 ## [2.0.0]
 ### Added
 - Support for Symfony 7.4 and `psr/log` 3; CI runs PHP 8.4, Symfony 7 and lowest dependencies

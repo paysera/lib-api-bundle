@@ -23,6 +23,29 @@ use Throwable;
 
 class ErrorBuilder implements ErrorBuilderInterface
 {
+    /**
+     * Error code and message for the status code of an HTTP exception. Without a message here the configured
+     * message of the error code is used
+     */
+    private const CLIENT_ERRORS = [
+        Response::HTTP_NOT_ACCEPTABLE => [ApiException::NOT_ACCEPTABLE, null],
+        Response::HTTP_CONFLICT => [ApiException::CONFLICT, 'Request conflicts with the current state of the resource'],
+        Response::HTTP_GONE => [ApiException::GONE, 'Resource is no longer available'],
+        Response::HTTP_PRECONDITION_FAILED => [
+            ApiException::PRECONDITION_FAILED,
+            'Precondition given in the request failed',
+        ],
+        Response::HTTP_UNSUPPORTED_MEDIA_TYPE => [
+            ApiException::UNSUPPORTED_MEDIA_TYPE,
+            'Format of the request content is not supported',
+        ],
+        Response::HTTP_UNPROCESSABLE_ENTITY => [
+            ApiException::UNPROCESSABLE_ENTITY,
+            'Request content cannot be processed',
+        ],
+        Response::HTTP_TOO_MANY_REQUESTS => [ApiException::RATE_LIMIT_EXCEEDED, 'Too many requests'],
+    ];
+
     private $errorConfiguration;
 
     public function __construct()
@@ -129,10 +152,19 @@ class ErrorBuilder implements ErrorBuilderInterface
                 return (new Error())->setCode(ApiException::FORBIDDEN);
             } elseif ($exception->getStatusCode() === 400) {
                 return (new Error())->setCode(ApiException::INVALID_REQUEST);
+            } elseif ($exception->getStatusCode() > 400) {
+                return $this->buildClientError($exception->getStatusCode());
             }
         }
 
         return (new Error())->setCode(ApiException::INTERNAL_SERVER_ERROR)->setStatusCode(500);
+    }
+
+    private function buildClientError(int $statusCode): Error
+    {
+        [$code, $message] = self::CLIENT_ERRORS[$statusCode] ?? [ApiException::INVALID_REQUEST, null];
+
+        return (new Error())->setCode($code)->setStatusCode($statusCode)->setMessage($message);
     }
 
     private function fillErrorFields(Error $error): Error
