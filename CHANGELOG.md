@@ -13,7 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Such an exception is logged at the `warning` level, not `error`, as its response is no longer a 500
 - An `ApiException` of `paysera/lib-rest-bundle` thrown in a request that this bundle handles keeps its error code,
   status code, message, properties, data and violations instead of becoming `500 internal_server_error`. Without a
-  status code it takes the one configured for its error code, or 400
+  status code it takes the one configured for its error code, or 400. It is logged by the status code of the answer,
+  so usually at the `warning` level, not `error`
 - An exception with the status code 405, or a routing `MethodNotAllowedException`, that is thrown while a REST route
   is handled gets the error code `method_not_allowed` instead of `not_found`. The status code stays 405 and the
   message stays the same. A request with a method that no route allows is not handled by the bundle, as before

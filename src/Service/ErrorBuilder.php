@@ -171,7 +171,9 @@ class ErrorBuilder implements ErrorBuilderInterface
     private function buildErrorFromRestBundleException(RestBundleApiException $exception): Error
     {
         $violations = [];
-        foreach ($exception->getViolations() ?: [] as $violation) {
+        // getViolations() exists since paysera/lib-rest-bundle 3.0
+        $restBundleViolations = method_exists($exception, 'getViolations') ? $exception->getViolations() : [];
+        foreach ($restBundleViolations ?: [] as $violation) {
             $violations[] = (new Violation())
                 ->setField($violation->getField())
                 ->setCode($violation->getCode())
