@@ -56,6 +56,24 @@ class ErrorBuilderRestBundleExceptionTest extends TestCase
         $this->assertSame('Account is closed', $error->getMessage());
     }
 
+    /**
+     * A MAC authentication library can be set to answer a timestamp out of range with this exception
+     */
+    public function testInvalidTimestampOfSignedRequestKeepsItsAnswer(): void
+    {
+        $exception = new RestBundleApiException(
+            'invalid_timestamp',
+            'Timestamp is too old; server time is 1798450000',
+            401
+        );
+
+        $error = $this->createErrorBuilder()->createErrorFromException($exception);
+
+        $this->assertSame(401, $error->getStatusCode());
+        $this->assertSame('invalid_timestamp', $error->getCode());
+        $this->assertSame('Timestamp is too old; server time is 1798450000', $error->getMessage());
+    }
+
     public function testViolationsOfRestBundleAreConverted(): void
     {
         $violation = (new SerializerViolation())
