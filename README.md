@@ -52,6 +52,7 @@ new PayseraApiBundle(),
 ```yaml
 paysera_api:
     locales: ['en', 'lt', 'lv']        # Optional list of accepted locales
+    error_trace_id: true               # Optional, false by default. Adds trace_id to error responses, see below
     validation:
         property_path_converter: your_service_id    # Optional service ID to use for property path converter
     path_attribute_resolvers:          # Registered path attribute resolvers. See below for more information
@@ -63,6 +64,17 @@ paysera_api:
         maximum_limit: 1000            # Maximum limit for one page of results
         default_limit: 100             # Default limit for one page of results
 ```
+
+When `error_trace_id` is `true`, an error response of a REST route has the field `trace_id` with the value
+of the `Paysera-Trace-Id` header of the request. A service that logs this header, for example with
+`paysera/lib-logging-extra-bundle`, can be searched by it:
+
+```json
+{"error": "not_found", "error_description": "Resource was not found", "trace_id": "0af7651916cd43dd8448eb211c80319c"}
+```
+
+The field is left out when the request has no such header or its value is empty, longer than 200 characters or has
+characters other than Latin letters, digits, `.`, `_` and `-`. A new identifier is never generated.
 
 ## Usage
 

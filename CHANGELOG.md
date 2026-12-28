@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [2.1.0]
+### Added
+- Setting `paysera_api.error_trace_id`, `false` by default. When it is `true`, an error response of a REST route has the
+  field `trace_id` with the value of the `Paysera-Trace-Id` header of the request. The field is left out when the
+  header is absent, empty, longer than 200 characters or has characters other than Latin letters, digits, `.`, `_`
+  and `-`. A new identifier is never generated
+
 ### Changed
 - An HTTP exception with a 4xx status code other than 400, 401, 403, 404 and 405 keeps its status code instead of
   becoming `500 internal_server_error`. The error code is `not_acceptable` (406), `conflict` (409), `gone` (410),

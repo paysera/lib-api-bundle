@@ -65,7 +65,42 @@ class PayseraApiExtensionTest extends TestCase
             'paysera_api.pagination.maximum_limit' => 1000,
         ];
 
+        $withTraceId = $withoutLocaleListener;
+        $listener = $withTraceId['paysera_api.listener.rest_exception'];
+        $tags = $listener['tags'];
+        unset($listener['tags']);
+        $withTraceId['paysera_api.listener.rest_exception'] = $listener + [
+            'calls' => [['setErrorTraceIdEnabled', [true]]],
+            'tags' => $tags,
+        ];
+
         return [
+            'trace id in error responses' => [
+                [['error_trace_id' => true]],
+                [
+                    'definitions' => $withTraceId,
+                    'aliases' => [
+                        'paysera_api.validation.property_path_converter' => [
+                            'id' => 'paysera_api.camel_case_to_snake_case_converter',
+                            'public' => false,
+                        ],
+                    ],
+                    'parameters' => ['paysera_api.locales' => []] + $pagination,
+                ],
+            ],
+            'trace id in error responses turned off' => [
+                [['error_trace_id' => false]],
+                [
+                    'definitions' => $withoutLocaleListener,
+                    'aliases' => [
+                        'paysera_api.validation.property_path_converter' => [
+                            'id' => 'paysera_api.camel_case_to_snake_case_converter',
+                            'public' => false,
+                        ],
+                    ],
+                    'parameters' => ['paysera_api.locales' => []] + $pagination,
+                ],
+            ],
             'no configuration' => [
                 [],
                 [

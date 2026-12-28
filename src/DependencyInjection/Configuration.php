@@ -23,6 +23,7 @@ class Configuration implements ConfigurationInterface
 
         $children = $rootNode->children();
         $children->arrayNode('locales')->defaultValue([])->prototype('scalar');
+        $children->booleanNode('error_trace_id')->defaultFalse();
 
         /** @var ArrayNodeDefinition $findDenormalizersNode */
         $findDenormalizersNode = $children

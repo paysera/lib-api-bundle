@@ -60,6 +60,12 @@ class PayseraApiExtension extends Extension
             $container->setDefinition('paysera_api.listener.locale', $this->createLocaleListenerDefinition());
         }
         $container->addDefinitions($this->createListenerDefinitions());
+        if ($config['error_trace_id']) {
+            $container
+                ->getDefinition('paysera_api.listener.rest_exception')
+                ->addMethodCall('setErrorTraceIdEnabled', [true])
+            ;
+        }
         $container->addDefinitions($this->createNormalizerDefinitions());
         $container->addDefinitions($this->createPaginationDefinitions());
         $container->addDefinitions($this->createServiceDefinitions());

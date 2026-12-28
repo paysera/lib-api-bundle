@@ -25,6 +25,7 @@ class ErrorNormalizer implements NormalizerInterface, TypeAwareInterface
             'error_properties' => $result->getProperties(),
             'error_data' => $result->getData(),
             'errors' => $result->getViolations() !== [] ? $result->getViolations() : null,
+            'trace_id' => $result->getTraceId(),
         ];
     }
 
