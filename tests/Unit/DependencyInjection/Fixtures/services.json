@@ -125,6 +125,14 @@
                     406,
                     "Unknown request or response format"
                 ]
+            ],
+            [
+                "configureError",
+                [
+                    "method_not_allowed",
+                    405,
+                    "Provided method not allowed for this url"
+                ]
             ]
         ]
     },

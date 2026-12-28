@@ -130,7 +130,7 @@ class ErrorBuilder implements ErrorBuilderInterface
             ;
         } elseif ($exception instanceof MethodNotAllowedException) {
             return (new Error())
-                ->setCode(ApiException::NOT_FOUND)
+                ->setCode(ApiException::METHOD_NOT_ALLOWED)
                 ->setMessage('Provided method not allowed for this url')
                 ->setStatusCode(Response::HTTP_METHOD_NOT_ALLOWED)
             ;
@@ -142,7 +142,7 @@ class ErrorBuilder implements ErrorBuilderInterface
                 ;
             } elseif ($exception->getStatusCode() === Response::HTTP_METHOD_NOT_ALLOWED) {
                 return (new Error())
-                    ->setCode(ApiException::NOT_FOUND)
+                    ->setCode(ApiException::METHOD_NOT_ALLOWED)
                     ->setStatusCode($exception->getStatusCode())
                     ->setMessage('Provided method not allowed for this url')
                 ;

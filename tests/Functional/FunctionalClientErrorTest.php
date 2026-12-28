@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Paysera\Bundle\ApiBundle\Tests\Functional;
 
 use Paysera\Bundle\ApiBundle\Entity\RestRequestOptions;
+use Paysera\Bundle\ApiBundle\Exception\ApiException;
 use Paysera\Bundle\ApiBundle\Service\RestRequestHelper;
 use Paysera\Bundle\ApiBundle\Tests\Unit\Helper\HttpKernelHelper;
 use Symfony\Component\HttpFoundation\Request;
@@ -12,6 +13,7 @@ use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Event\GetResponseForExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotAcceptableHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -62,6 +64,22 @@ class FunctionalClientErrorTest extends FunctionalTestCase
                 423,
                 ['error' => 'invalid_request', 'error_description' => 'Request content is invalid'],
                 new HttpException(423, 'Internal detail'),
+            ],
+            '405 has its own code' => [
+                405,
+                [
+                    'error' => 'method_not_allowed',
+                    'error_description' => 'Provided method not allowed for this url',
+                ],
+                new MethodNotAllowedHttpException(['GET'], 'Internal detail'),
+            ],
+            'method_not_allowed without a status code takes the configured one' => [
+                405,
+                [
+                    'error' => 'method_not_allowed',
+                    'error_description' => 'Provided method not allowed for this url',
+                ],
+                new ApiException(ApiException::METHOD_NOT_ALLOWED),
             ],
             'server error stays as it was' => [
                 500,

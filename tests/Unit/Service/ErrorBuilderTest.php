@@ -8,12 +8,14 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\GoneHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotAcceptableHttpException;
 use Symfony\Component\HttpKernel\Exception\PreconditionFailedHttpException;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\HttpKernel\Exception\UnsupportedMediaTypeHttpException;
+use Symfony\Component\Routing\Exception\MethodNotAllowedException;
 use Throwable;
 
 class ErrorBuilderTest extends TestCase
@@ -122,11 +124,34 @@ class ErrorBuilderTest extends TestCase
             '401' => [401, 'unauthorized', new HttpException(401, 'Internal detail')],
             '403' => [403, 'forbidden', new HttpException(403, 'Internal detail')],
             '404' => [404, 'not_found', new HttpException(404, 'Internal detail')],
-            '405' => [405, 'not_found', new HttpException(405, 'Internal detail')],
             '500' => [500, 'internal_server_error', new HttpException(500, 'Internal detail')],
             '503' => [500, 'internal_server_error', new ServiceUnavailableHttpException(30, 'Internal detail')],
             'status below 400' => [500, 'internal_server_error', new HttpException(302, 'Internal detail')],
             'status not set' => [500, 'internal_server_error', new HttpException(0, 'Internal detail')],
+        ];
+    }
+
+    /**
+     * @dataProvider wrongMethodProvider
+     */
+    public function testWrongMethodGetsItsOwnCode(Throwable $exception): void
+    {
+        $error = $this->createErrorBuilder()->createErrorFromException($exception);
+
+        $this->assertSame(405, $error->getStatusCode());
+        $this->assertSame('method_not_allowed', $error->getCode());
+        $this->assertSame('Provided method not allowed for this url', $error->getMessage());
+    }
+
+    /**
+     * @return array<string, array{Throwable}>
+     */
+    public static function wrongMethodProvider(): array
+    {
+        return [
+            'status given as a number' => [new HttpException(405, 'Internal detail')],
+            'exception of the kernel' => [new MethodNotAllowedHttpException(['GET'], 'Internal detail')],
+            'exception of the router' => [new MethodNotAllowedException(['GET'], 'Internal detail')],
         ];
     }
 

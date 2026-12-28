@@ -232,6 +232,7 @@ class PayseraApiExtension extends Extension
             ['not_found', 404, 'Resource was not found'],
             ['internal_server_error', 500, 'Unexpected internal system error'],
             ['not_acceptable', 406, 'Unknown request or response format'],
+            ['method_not_allowed', 405, 'Provided method not allowed for this url'],
         ];
         foreach ($errors as $error) {
             $definition->addMethodCall('configureError', $error);
