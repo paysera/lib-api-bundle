@@ -16,7 +16,9 @@ use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Security\Core\Exception\AuthenticationCredentialsNotFoundException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Paysera\Bundle\ApiBundle\Entity\Error;
+use Paysera\Bundle\ApiBundle\Entity\Violation;
 use Paysera\Bundle\ApiBundle\Exception\ApiException;
+use Paysera\Bundle\RestBundle\Exception\ApiException as RestBundleApiException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Throwable;
@@ -77,6 +79,8 @@ class ErrorBuilder implements ErrorBuilderInterface
                 ->setData($exception->getData())
                 ->setViolations($exception->getViolations())
             ;
+        } elseif ($exception instanceof RestBundleApiException) {
+            return $this->buildErrorFromRestBundleException($exception);
         } elseif ($exception instanceof InvalidDataException) {
             return (new Error())
                 ->setCode(ApiException::INVALID_PARAMETERS)
@@ -158,6 +162,31 @@ class ErrorBuilder implements ErrorBuilderInterface
         }
 
         return (new Error())->setCode(ApiException::INTERNAL_SERVER_ERROR)->setStatusCode(500);
+    }
+
+    /**
+     * paysera/lib-rest-bundle is not required by this bundle. A service that has both can throw its exception
+     * in a request handled here.
+     */
+    private function buildErrorFromRestBundleException(RestBundleApiException $exception): Error
+    {
+        $violations = [];
+        foreach ($exception->getViolations() ?: [] as $violation) {
+            $violations[] = (new Violation())
+                ->setField($violation->getField())
+                ->setCode($violation->getCode())
+                ->setMessage($violation->getMessage())
+            ;
+        }
+
+        return (new Error())
+            ->setCode((string)$exception->getErrorCode())
+            ->setMessage($exception->getMessage())
+            ->setStatusCode($exception->getStatusCode() ?: null)
+            ->setProperties($exception->getProperties())
+            ->setData($exception->getData())
+            ->setViolations($violations)
+        ;
     }
 
     private function buildClientError(int $statusCode): Error
