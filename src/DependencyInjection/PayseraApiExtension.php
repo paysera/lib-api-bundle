@@ -49,6 +49,12 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
 class PayseraApiExtension extends Extension
 {
     /**
+     * After Symfony's error listener logged the exception (0) and its router listener showed the welcome page of an
+     * application without routes (-64), before Symfony renders its own error page (-128)
+     */
+    private const UNMATCHED_ROUTE_EXCEPTION_PRIORITY = -96;
+
+    /**
      * @return void
      */
     public function load(array $configs, ContainerBuilder $container)
@@ -77,6 +83,14 @@ class PayseraApiExtension extends Extension
         $container->addDefinitions($this->createRoutingLoaderDefinitions());
 
         $container->setParameter('paysera_api.locales', $config['locales']);
+        $container->setParameter('paysera_api.error_paths', $config['error_paths']);
+        if (count($config['error_paths']) > 0) {
+            $container->getDefinition('paysera_api.listener.rest_exception')->addTag('kernel.event_listener', [
+                'event' => 'kernel.exception',
+                'method' => 'onUnmatchedRouteException',
+                'priority' => self::UNMATCHED_ROUTE_EXCEPTION_PRIORITY,
+            ]);
+        }
 
         if (count($config['path_attribute_resolvers']) > 0 && !class_exists('Doctrine\ORM\EntityManager')) {
             throw new RuntimeException(
@@ -118,6 +132,8 @@ class PayseraApiExtension extends Extension
                 $coreNormalizer,
                 $responseBuilder,
                 new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                '%paysera_api.error_paths%',
+                false,
             ]))->addTag('kernel.event_listener', ['event' => 'kernel.exception', 'priority' => 1]),
             'paysera_api.listener.rest_request' => (new Definition(RestRequestListener::class, [
                 new Reference('paysera_normalization.core_denormalizer'),

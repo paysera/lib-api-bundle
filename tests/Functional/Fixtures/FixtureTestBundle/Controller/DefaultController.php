@@ -5,6 +5,7 @@ namespace Paysera\Bundle\ApiBundle\Tests\Functional\Fixtures\FixtureTestBundle\C
 
 use Paysera\Bundle\ApiBundle\Tests\Functional\Fixtures\FixtureTestBundle\Entity\MyObject;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 class DefaultController
 {
@@ -21,6 +22,11 @@ class DefaultController
     public function action2(string $parameter = 'default'): Response
     {
         return new Response($parameter);
+    }
+
+    public function conflictAction(): Response
+    {
+        throw new ConflictHttpException('Conflict in a route without REST configuration');
     }
 
     public function action3(string $parameter = 'default'): Response

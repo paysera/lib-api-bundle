@@ -53,6 +53,7 @@ new PayseraApiBundle(),
 paysera_api:
     locales: ['en', 'lt', 'lv']        # Optional list of accepted locales
     error_trace_id: true               # Optional, false by default. Adds trace_id to error responses, see below
+    error_paths: ['^/rest/']           # Optional path regexps where unmatched URLs get the API error body. See below
     validation:
         property_path_converter: your_service_id    # Optional service ID to use for property path converter
     path_attribute_resolvers:          # Registered path attribute resolvers. See below for more information
@@ -75,6 +76,36 @@ of the `Paysera-Trace-Id` header of the request. A service that logs this header
 
 The field is left out when the request has no such header or its value is empty, longer than 200 characters or has
 characters other than Latin letters, digits, `.`, `_` and `-`. A new identifier is never generated.
+
+### Errors outside matched routes
+
+The bundle formats errors only for requests whose route it configured. When no route matches the URL (404) or the
+method (405), Symfony answers with its own error body. List the paths of your API in `error_paths` to get the API
+error body there too:
+
+```yaml
+paysera_api:
+    error_paths: ['^/rest/']
+```
+
+Each item is a regular expression matched against the decoded path (so `%2F` counts as `/`). Write it without
+delimiters and modifiers: the bundle wraps it in `{` and `}`, so unescaped braces in it must be balanced. The list is
+empty by default, and lists from several configuration files are merged. Give the patterns as plain values or
+`%parameters%`, not as `%env()%`: a value from the environment cannot be validated when the container is built.
+
+Only the router's own 404 and 405 on main requests are affected. Other errors, including those thrown before routing
+(rate limits, maintenance) and those from matched routes, are handled as before. On Symfony versions where
+`framework.exceptions` can give these exceptions another status code, Symfony's answer with that code is kept too.
+The response is built as for REST routes, with `trace_id` by the same rule when `error_trace_id` is `true`; a 405
+keeps its `Allow` header and has the `method_not_allowed` error code.
+
+Logging stays as it was where Symfony's exception listener logs the exception before rendering it (FrameworkBundle
+since Symfony 4.4, TwigBundle on 4.3): the bundle answers after that record is written. Where no such listener does
+(Symfony 3.4, 4.3 without TwigBundle, or an application that removed the listener), the bundle writes the records
+itself: `Setting error response` with the response body at the debug level, and `No route found` with `status_code`
+and `exception_class` in the context, at the notice level for 404 and the warning level for 405. These records do not
+have the request path, which the message of the exception quotes. The record that Symfony's listener writes still
+has it.
 
 ## Usage
 

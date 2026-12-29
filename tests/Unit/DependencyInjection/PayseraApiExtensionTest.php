@@ -58,6 +58,7 @@ class PayseraApiExtensionTest extends TestCase
         ]);
         $withoutLocaleListener = $definitions;
         unset($withoutLocaleListener['paysera_api.listener.locale']);
+        array_pop($withoutLocaleListener['paysera_api.listener.rest_exception']['tags']['kernel.event_listener']);
         $pagination = [
             'paysera_api.pagination.default_total_count_strategy' => 'optional',
             'paysera_api.pagination.maximum_offset' => 1000,
@@ -85,7 +86,7 @@ class PayseraApiExtensionTest extends TestCase
                             'public' => false,
                         ],
                     ],
-                    'parameters' => ['paysera_api.locales' => []] + $pagination,
+                    'parameters' => ['paysera_api.locales' => [], 'paysera_api.error_paths' => []] + $pagination,
                 ],
             ],
             'trace id in error responses turned off' => [
@@ -98,7 +99,7 @@ class PayseraApiExtensionTest extends TestCase
                             'public' => false,
                         ],
                     ],
-                    'parameters' => ['paysera_api.locales' => []] + $pagination,
+                    'parameters' => ['paysera_api.locales' => [], 'paysera_api.error_paths' => []] + $pagination,
                 ],
             ],
             'no configuration' => [
@@ -111,11 +112,15 @@ class PayseraApiExtensionTest extends TestCase
                             'public' => false,
                         ],
                     ],
-                    'parameters' => ['paysera_api.locales' => []] + $pagination,
+                    'parameters' => ['paysera_api.locales' => [], 'paysera_api.error_paths' => []] + $pagination,
                 ],
             ],
-            'locales and a property path converter' => [
-                [['locales' => ['en', 'lt'], 'validation' => ['property_path_converter' => 'app.converter']]],
+            'locales, error paths and a property path converter' => [
+                [[
+                    'locales' => ['en', 'lt'],
+                    'error_paths' => ['^/rest/'],
+                    'validation' => ['property_path_converter' => 'app.converter'],
+                ]],
                 [
                     'definitions' => $definitions,
                     'aliases' => [
@@ -124,7 +129,10 @@ class PayseraApiExtensionTest extends TestCase
                             'public' => (new Alias('app.converter'))->isPublic(),
                         ],
                     ],
-                    'parameters' => ['paysera_api.locales' => ['en', 'lt']] + $pagination,
+                    'parameters' => [
+                        'paysera_api.locales' => ['en', 'lt'],
+                        'paysera_api.error_paths' => ['^/rest/'],
+                    ] + $pagination,
                 ],
             ],
         ];

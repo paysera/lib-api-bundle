@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   field `trace_id` with the value of the `Paysera-Trace-Id` header of the request. The field is left out when the
   header is absent, empty, longer than 200 characters or has characters other than Latin letters, digits, `.`, `_`
   and `-`. A new identifier is never generated
+- Optional `error_paths` setting: path regexps where the router's 404 (unknown URL) and 405 (method not allowed) on a
+  main request get the API error body instead of Symfony's error page, with `trace_id` by the same rule when
+  `error_trace_id` is `true`. Nothing changes without the setting
 
 ### Changed
 - An HTTP exception with a 4xx status code other than 400, 401, 403, 404 and 405 keeps its status code instead of
@@ -23,7 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so usually at the `warning` level, not `error`
 - An exception with the status code 405, or a routing `MethodNotAllowedException`, that is thrown while a REST route
   is handled gets the error code `method_not_allowed` instead of `not_found`. The status code stays 405 and the
-  message stays the same. A request with a method that no route allows is not handled by the bundle, as before
+  message stays the same. A request with a method that no route allows is handled by the bundle only on
+  `error_paths`, with the same error code
 - `method_not_allowed` is configured by default with the status code 405 and the message "Provided method not allowed
   for this url", so an `ApiException` with this code and no status code gives 405 instead of 400
 

@@ -10,6 +10,15 @@ paysera_fixture_test_2:
     path: /config/by-class-name
     controller: Paysera\Bundle\ApiBundle\Tests\Functional\Fixtures\FixtureTestBundle\Controller\DefaultController::action2
 
+paysera_fixture_test_post_only:
+    path: /config/post-only
+    controller: Paysera\Bundle\ApiBundle\Tests\Functional\Fixtures\FixtureTestBundle\Controller\DefaultController::action2
+    methods: [POST]
+
+paysera_fixture_test_conflict:
+    path: /config/conflict
+    controller: Paysera\Bundle\ApiBundle\Tests\Functional\Fixtures\FixtureTestBundle\Controller\DefaultController::conflictAction
+
 paysera_fixture_test_3:
     path: /config/by-service-name
     controller: paysera_fixture_test.controller.default_controller::action3

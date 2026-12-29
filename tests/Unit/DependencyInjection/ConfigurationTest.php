@@ -23,6 +23,16 @@ class ConfigurationTest extends TestCase
         $this->assertEquals($expected, $this->processForFile($configFilename));
     }
 
+    public function testErrorPathsOfSeveralConfigurationsAreMerged()
+    {
+        $configuration = (new Processor())->processConfiguration(new Configuration(), [
+            ['error_paths' => ['^/a/']],
+            ['error_paths' => '^/b/'],
+        ]);
+
+        $this->assertSame(['^/a/', '^/b/'], $configuration['error_paths']);
+    }
+
     /**
      * @dataProvider invalidConfigurationTestCaseProvider
      * @param string $configFilename
@@ -53,6 +63,7 @@ class ConfigurationTest extends TestCase
                 [
                     'locales' => ['en', 'lt', 'lv'],
                     'error_trace_id' => true,
+                    'error_paths' => ['^/rest/', '^/api/v1/'],
                     'validation' => [
                         'property_path_converter' => 'your_service_id',
                     ],
@@ -77,6 +88,7 @@ class ConfigurationTest extends TestCase
                 [
                     'locales' => [],
                     'error_trace_id' => false,
+                    'error_paths' => [],
                     'validation' => [
                         'property_path_converter' => null,
                     ],
@@ -90,6 +102,42 @@ class ConfigurationTest extends TestCase
                 ],
                 'empty.yaml',
             ],
+            'Parses a single error path' => [
+                [
+                    'locales' => [],
+                    'error_trace_id' => false,
+                    'error_paths' => ['^/api/'],
+                    'validation' => [
+                        'property_path_converter' => null,
+                    ],
+                    'path_attribute_resolvers' => [],
+                    'pagination' => [
+                        'total_count_strategy' => 'optional',
+                        'maximum_offset' => 1000,
+                        'maximum_limit' => 1000,
+                        'default_limit' => 100,
+                    ],
+                ],
+                'single_error_path.yaml',
+            ],
+            'Parses null error paths as none' => [
+                [
+                    'locales' => [],
+                    'error_trace_id' => false,
+                    'error_paths' => [],
+                    'validation' => [
+                        'property_path_converter' => null,
+                    ],
+                    'path_attribute_resolvers' => [],
+                    'pagination' => [
+                        'total_count_strategy' => 'optional',
+                        'maximum_offset' => 1000,
+                        'maximum_limit' => 1000,
+                        'default_limit' => 100,
+                    ],
+                ],
+                'null_error_paths.yaml',
+            ],
         ];
     }
 
@@ -99,6 +147,14 @@ class ConfigurationTest extends TestCase
             ['invalid/pagination_no_maximum_limit.yaml'],
             ['invalid/pagination_invalid_strategy.yaml'],
             ['invalid/pagination_default_limit_too_large.yaml'],
+            ['invalid/error_paths_invalid_regexp.yaml'],
+            ['invalid/error_paths_not_string.yaml'],
+            ['invalid/error_paths_empty_pattern.yaml'],
+            ['invalid/error_paths_boolean.yaml'],
+            ['invalid/error_paths_unbalanced_brace.yaml'],
+            ['invalid/error_paths_false.yaml'],
+            ['invalid/error_paths_float.yaml'],
+            ['invalid/error_paths_null_item.yaml'],
         ];
     }
 }

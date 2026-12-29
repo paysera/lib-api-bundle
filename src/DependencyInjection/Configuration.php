@@ -24,6 +24,26 @@ class Configuration implements ConfigurationInterface
         $children = $rootNode->children();
         $children->arrayNode('locales')->defaultValue([])->prototype('scalar');
         $children->booleanNode('error_trace_id')->defaultFalse();
+        $children
+            ->arrayNode('error_paths')
+            ->info('Path regexps where a request that matches no route gets the API error body')
+            ->beforeNormalization()
+            ->ifTrue(function ($patterns) {
+                return $patterns !== null && !is_array($patterns);
+            })
+            ->then(function ($pattern) {
+                return [$pattern];
+            })
+            ->end()
+            ->prototype('scalar')
+            ->validate()
+            ->ifTrue(function ($pattern) {
+                return !is_string($pattern)
+                    || $pattern === ''
+                    || @preg_match('{' . $pattern . '}', '') === false;
+            })
+            ->thenInvalid('must be a non-empty regular expression without delimiters, got %s')
+        ;
 
         /** @var ArrayNodeDefinition $findDenormalizersNode */
         $findDenormalizersNode = $children

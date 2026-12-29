@@ -20,6 +20,12 @@
     <route id="paysera_fixture_test_2" path="/config/by-class-name">
         <default key="_controller">Paysera\Bundle\ApiBundle\Tests\Functional\Fixtures\FixtureTestBundle\Controller\DefaultController::action2</default>
     </route>
+    <route id="paysera_fixture_test_post_only" path="/config/post-only" methods="POST">
+        <default key="_controller">Paysera\Bundle\ApiBundle\Tests\Functional\Fixtures\FixtureTestBundle\Controller\DefaultController::action2</default>
+    </route>
+    <route id="paysera_fixture_test_conflict" path="/config/conflict">
+        <default key="_controller">Paysera\Bundle\ApiBundle\Tests\Functional\Fixtures\FixtureTestBundle\Controller\DefaultController::conflictAction</default>
+    </route>
     <route id="paysera_fixture_test_3" path="/config/by-service-name">
         <default key="_controller">paysera_fixture_test.controller.default_controller:action3</default>
     </route>
