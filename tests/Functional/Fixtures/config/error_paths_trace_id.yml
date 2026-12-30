@@ -1,0 +1,4 @@
+paysera_api:
+    error_trace_id: true
+    error_paths:
+        - ^/config/

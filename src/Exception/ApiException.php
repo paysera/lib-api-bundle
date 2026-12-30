@@ -16,11 +16,17 @@ class ApiException extends Exception
     const UNAUTHORIZED = 'unauthorized';
     const FORBIDDEN = 'forbidden';
     const NOT_FOUND = 'not_found';
+    const METHOD_NOT_ALLOWED = 'method_not_allowed';
     const RATE_LIMIT_EXCEEDED = 'rate_limit_exceeded';
     const INTERNAL_SERVER_ERROR = 'internal_server_error';
     const NOT_ACCEPTABLE = 'not_acceptable';
     const OFFSET_TOO_LARGE = 'offset_too_large';
     const INVALID_CURSOR = 'invalid_cursor';
+    const CONFLICT = 'conflict';
+    const GONE = 'gone';
+    const PRECONDITION_FAILED = 'precondition_failed';
+    const UNSUPPORTED_MEDIA_TYPE = 'unsupported_media_type';
+    const UNPROCESSABLE_ENTITY = 'unprocessable_entity';
 
     /**
      * @var string

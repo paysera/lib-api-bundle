@@ -4,6 +4,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0]
+### Added
+- Setting `paysera_api.error_trace_id`, `false` by default. When it is `true`, an error response of a REST route has the
+  field `trace_id` with the value of the `Paysera-Trace-Id` header of the request. The field is left out when the
+  header is absent, empty, longer than 200 characters or has characters other than Latin letters, digits, `.`, `_`
+  and `-`. A new identifier is never generated
+- Optional `error_paths` setting: path regexps where the router's 404 (unknown URL) and 405 (method not allowed) on a
+  main request get the API error body instead of Symfony's error page, with `trace_id` by the same rule when
+  `error_trace_id` is `true`. Nothing changes without the setting
+
+### Changed
+- An HTTP exception with a 4xx status code other than 400, 401, 403, 404 and 405 keeps its status code instead of
+  becoming `500 internal_server_error`. The error code is `not_acceptable` (406), `conflict` (409), `gone` (410),
+  `precondition_failed` (412), `unsupported_media_type` (415), `unprocessable_entity` (422) or `rate_limit_exceeded`
+  (429), and `invalid_request` for any other such status code. The message of the exception is not shown
+- Such an exception is logged at the `warning` level, not `error`, as its response is no longer a 500
+- An `ApiException` of `paysera/lib-rest-bundle` thrown in a request that this bundle handles keeps its error code,
+  status code, message, properties, data and violations instead of becoming `500 internal_server_error`. Without a
+  status code it takes the one configured for its error code, or 400. It is logged by the status code of the answer,
+  so usually at the `warning` level, not `error`
+- An exception with the status code 405, or a routing `MethodNotAllowedException`, that is thrown while a REST route
+  is handled gets the error code `method_not_allowed` instead of `not_found`. The status code stays 405 and the
+  message stays the same. A request with a method that no route allows is handled by the bundle only on
+  `error_paths`, with the same error code
+- `method_not_allowed` is configured by default with the status code 405 and the message "Provided method not allowed
+  for this url", so an `ApiException` with this code and no status code gives 405 instead of 400
+
 ## [2.0.0]
 ### Added
 - Support for Symfony 7.4 and `psr/log` 3; CI runs PHP 8.4, Symfony 7 and lowest dependencies

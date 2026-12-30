@@ -1,0 +1,13 @@
+paysera_api:
+    error_paths:
+        - ^/not-an-api-path/
+        - ^/config/
+
+services:
+    logger:
+        class: Symfony\Component\HttpKernel\Log\Logger
+        arguments: ['debug', '%kernel.cache_dir%/error_paths.log']
+
+    Paysera\Bundle\ApiBundle\Tests\Functional\Fixtures\FixtureTestBundle\Service\EarlyErrorListener:
+        tags:
+            - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 64 }

@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 namespace Paysera\Bundle\ApiBundle;
 
+use Paysera\Bundle\ApiBundle\DependencyInjection\Compiler\UnmatchedRouteLoggingPass;
 use Paysera\Component\DependencyInjection\AddTaggedCompilerPass;
+use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 
@@ -26,5 +28,7 @@ class PayseraApiBundle extends Bundle
             'registerPathAttributeResolver',
             ['type']
         ));
+
+        $container->addCompilerPass(new UnmatchedRouteLoggingPass(), PassConfig::TYPE_BEFORE_REMOVING);
     }
 }

@@ -125,6 +125,14 @@
                     406,
                     "Unknown request or response format"
                 ]
+            ],
+            [
+                "configureError",
+                [
+                    "method_not_allowed",
+                    405,
+                    "Provided method not allowed for this url"
+                ]
             ]
         ]
     },
@@ -168,13 +176,20 @@
             {
                 "reference": "logger",
                 "invalid_behavior": 2
-            }
+            },
+            "%paysera_api.error_paths%",
+            false
         ],
         "tags": {
             "kernel.event_listener": [
                 {
                     "event": "kernel.exception",
                     "priority": 1
+                },
+                {
+                    "event": "kernel.exception",
+                    "method": "onUnmatchedRouteException",
+                    "priority": -96
                 }
             ]
         }

@@ -1,0 +1,5 @@
+imports:
+    - { resource: error_paths.yml }
+
+parameters:
+    fixture.symfony_exception_listener_shape: child

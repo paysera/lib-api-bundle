@@ -1,5 +1,7 @@
 paysera_api:
     locales: ['en', 'lt', 'lv']
+    error_trace_id: true
+    error_paths: ['^/rest/', '^/api/v1/']
     validation:
         property_path_converter: your_service_id
     path_attribute_resolvers:
